@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Срок аренды заканчивается</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            line-height: 1.6;
+            color: #1a1a1a;
+            margin: 0;
+            padding: 0;
+            background-color: #f8f9fa;
+        }
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background-color: #ffffff;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        }
+        .header {
+            background: linear-gradient(135deg, #ff6b35 0%, #f7931e 100%);
+            color: white;
+            padding: 40px 30px;
+            text-align: center;
+        }
+        .header h1 {
+            margin: 0;
+            font-size: 28px;
+            font-weight: 600;
+        }
+        .warning-icon {
+            font-size: 48px;
+            margin-bottom: 15px;
+        }
+        .content {
+            padding: 40px 30px;
+        }
+        .order-info {
+            background-color: #fff3cd;
+            border: 1px solid #ffeaa7;
+            border-radius: 12px;
+            padding: 24px;
+            margin: 24px 0;
+            border-left: 4px solid #ff6b35;
+        }
+        .order-number {
+            font-size: 24px;
+            font-weight: bold;
+            color: #856404;
+            margin-bottom: 15px;
+        }
+        .rental-details {
+            background-color: #f8f9fa;
+            border-radius: 12px;
+            padding: 24px;
+            margin: 24px 0;
+            border: 1px solid #e9ecef;
+        }
+        .rental-details h3 {
+            color: #495057;
+            margin-top: 0;
+            border-bottom: 2px solid #e9ecef;
+            padding-bottom: 10px;
+        }
+        .item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid #e9ecef;
+        }
+        .item:last-child {
+            border-bottom: none;
+        }
+        .item-name {
+            font-weight: 500;
+            color: #495057;
+        }
+        .item-details {
+            text-align: right;
+            color: #6c757d;
+        }
+        .deadline {
+            background-color: #fff5f5;
+            border: 2px solid #fed7d7;
+            border-radius: 12px;
+            padding: 24px;
+            margin: 24px 0;
+            text-align: center;
+            border-left: 4px solid #ff6b35;
+        }
+        .deadline h3 {
+            color: #c53030;
+            margin: 0 0 10px 0;
+        }
+        .deadline-text {
+            font-size: 18px;
+            color: #e53e3e;
+            font-weight: 600;
+        }
+        .action-buttons {
+            text-align: center;
+            margin: 30px 0;
+        }
+        .btn {
+            display: inline-block;
+            padding: 12px 24px;
+            margin: 0 10px;
+            background: linear-gradient(135deg, #ff6b35 0%, #f7931e 100%);
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 8px rgba(255, 107, 53, 0.3);
+        }
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 16px rgba(255, 107, 53, 0.4);
+        }
+        .btn-secondary {
+            background: linear-gradient(135deg, #6c757d 0%, #495057 100%);
+            box-shadow: 0 2px 8px rgba(108, 117, 125, 0.3);
+        }
+        .btn-secondary:hover {
+            box-shadow: 0 4px 16px rgba(108, 117, 125, 0.4);
+        }
+        .footer {
+            background-color: #f8f9fa;
+            padding: 20px 30px;
+            text-align: center;
+            color: #6c757d;
+            border-top: 1px solid #e9ecef;
+        }
+        .contact-info {
+            margin: 20px 0;
+            padding: 24px;
+            background-color: #e3f2fd;
+            border-radius: 12px;
+            border-left: 4px solid #ff6b35;
+        }
+        .contact-info h4 {
+            color: #1976d2;
+            margin-top: 0;
+        }
+        .contact-item {
+            margin: 8px 0;
+            color: #1565c0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="warning-icon">⚠️</div>
+            <h1>Срок аренды заканчивается!</h1>
+            <p>Пожалуйста, не забудьте вернуть оборудование вовремя</p>
+        </div>
+        
+        <div class="content">
+            <div class="order-info">
+                <div class="order-number">Заказ #{{ order.id }}</div>
+                <p>Уважаемый клиент, срок аренды вашего заказа подходит к концу. Пожалуйста, верните оборудование в указанные сроки.</p>
+            </div>
+            
+            <div class="rental-details">
+                <h3>Детали аренды</h3>
+                {% for item in order.items.all %}
+                <div class="item">
+                    <div class="item-name">{{ item.tool.name }}</div>
+                    <div class="item-details">
+                        <div>Количество: {{ item.quantity }}</div>
+                        <div>Срок аренды: {{ item.rental_days }} дней</div>
+                        <div>Стоимость: {{ item.total_price }} ₽</div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            
+            <div class="deadline">
+                <h3>⏰ Внимание!</h3>
+                <div class="deadline-text">
+                    Срок аренды заканчивается: {{ order.created_at|date:"d.m.Y" }}
+                </div>
+                <p>Пожалуйста, верните оборудование не позднее указанной даты</p>
+            </div>
+            
+            <div class="contact-info">
+                <h4>📞 Нужна помощь?</h4>
+                <div class="contact-item">Телефон: +7 (938) 874-24-60</div>
+                <div class="contact-item">Email: you.tool24@mail.ru</div>
+                <div class="contact-item">Время работы: Пн-Вс 9:00-18:00</div>
+                <div class="contact-item">Адрес: г. Сочи, микрорайон Больничный городок, Промышленный переулок, 6</div>
+            </div>
+            
+            <div class="action-buttons">
+                <a href="#" class="btn">Продлить аренду</a>
+                <a href="#" class="btn btn-secondary">Связаться с нами</a>
+            </div>
+        </div>
+        
+        <div class="footer">
+            <p>Спасибо за выбор нашей компании!</p>
+            <p>С уважением, команда аренды оборудования</p>
+        </div>
+    </div>
+</body>
+</html>

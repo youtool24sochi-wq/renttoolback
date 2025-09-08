@@ -1,0 +1,226 @@
+{% extends "admin/base_site.html" %}
+{% load static %}
+
+{% block extrastyle %}
+  {{ block.super }}
+  <style>
+    .contract-editor {
+      max-width: 1200px;
+      margin: 20px auto;
+      padding: 20px;
+      background: white;
+      border-radius: 8px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+    .editor-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+      padding-bottom: 15px;
+      border-bottom: 2px solid #eee;
+    }
+    .contract-info {
+      background: #f8f9fa;
+      padding: 15px;
+      border-radius: 5px;
+      margin-bottom: 20px;
+    }
+    .contract-info h3 {
+      margin-top: 0;
+      color: #333;
+    }
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .info-item {
+      display: flex;
+      justify-content: space-between;
+      padding: 8px 0;
+      border-bottom: 1px solid #eee;
+    }
+    .info-item:last-child {
+      border-bottom: none;
+    }
+    .info-label {
+      font-weight: bold;
+      color: #333;
+      min-width: 150px;
+    }
+    .info-value {
+      color: #666;
+      text-align: right;
+      font-weight: 500;
+    }
+    .editor-toolbar {
+      background: #f8f9fa;
+      padding: 10px;
+      border-radius: 5px;
+      margin-bottom: 15px;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .toolbar-btn {
+      padding: 5px 10px;
+      background: #007cba;
+      color: white;
+      border: none;
+      border-radius: 3px;
+      cursor: pointer;
+      font-size: 12px;
+    }
+    .toolbar-btn:hover {
+      background: #005a87;
+    }
+    .content-editor {
+      width: 100%;
+      min-height: 500px;
+      padding: 20px;
+      border: 1px solid #ddd;
+      border-radius: 5px;
+      font-family: 'Times New Roman', serif;
+      font-size: 14px;
+      line-height: 1.8;
+      resize: vertical;
+      white-space: pre-wrap;
+      word-wrap: break-word;
+      background-color: #fafafa;
+    }
+    .action-buttons {
+      margin-top: 20px;
+      display: flex;
+      gap: 10px;
+      justify-content: flex-end;
+    }
+    .btn {
+      padding: 10px 20px;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 14px;
+      text-decoration: none;
+      display: inline-block;
+    }
+    .btn-primary {
+      background: #007cba;
+      color: white;
+    }
+    .btn-secondary {
+      background: #6c757d;
+      color: white;
+    }
+    .btn-success {
+      background: #28a745;
+      color: white;
+    }
+    .btn:hover {
+      opacity: 0.9;
+    }
+  </style>
+{% endblock %}
+
+{% block content %}
+<div class="contract-editor">
+  <div class="editor-header">
+    <h1>{{ title }}</h1>
+    <div>
+      <a href="{% url 'admin:download_contract_file' contract.id %}" class="btn btn-secondary" target="_blank">
+        📄 Скачать оригинал
+      </a>
+    </div>
+  </div>
+
+  <div class="contract-info">
+    <h3>Информация о договоре</h3>
+    <div class="info-grid">
+      <div class="info-item">
+        <span class="info-label">Номер договора:</span>
+        <span class="info-value">{{ contract.contract_number|default:"Не указан" }}</span>
+      </div>
+      <div class="info-item">
+        <span class="info-label">Клиент:</span>
+        <span class="info-value">{{ contract.client_name|default:"Не указан" }}</span>
+      </div>
+      <div class="info-item">
+        <span class="info-label">Сумма:</span>
+        <span class="info-value">{{ contract.total_amount|default:"0" }} ₽</span>
+      </div>
+      <div class="info-item">
+        <span class="info-label">Дата создания:</span>
+        <span class="info-value">{{ contract.created_at|date:"d.m.Y H:i" }}</span>
+      </div>
+    </div>
+  </div>
+
+  <form method="post" action="{% url 'admin:save_contract_changes' contract.id %}">
+    {% csrf_token %}
+    
+    <div class="editor-toolbar">
+      <button type="button" class="toolbar-btn" onclick="formatText('bold')">Жирный</button>
+      <button type="button" class="toolbar-btn" onclick="formatText('italic')">Курсив</button>
+      <button type="button" class="toolbar-btn" onclick="formatText('underline')">Подчеркнутый</button>
+      <button type="button" class="toolbar-btn" onclick="insertText('{{ contract.contract_number|default:"Номер договора" }}')">Вставить номер</button>
+      <button type="button" class="toolbar-btn" onclick="insertText('{{ contract.client_name|default:"Имя клиента" }}')">Вставить клиента</button>
+      <button type="button" class="toolbar-btn" onclick="insertText('{{ contract.total_amount|default:"0" }} ₽')">Вставить сумму</button>
+    </div>
+
+    <textarea name="content" class="content-editor" placeholder="Содержимое договора...">{{ content }}</textarea>
+
+    <div class="action-buttons">
+      <a href="{% url 'admin:document_generation' %}" class="btn btn-secondary">Отмена</a>
+      <button type="submit" class="btn btn-success">💾 Сохранить изменения</button>
+    </div>
+  </form>
+</div>
+
+<script>
+function formatText(command) {
+  const textarea = document.querySelector('.content-editor');
+  const start = textarea.selectionStart;
+  const end = textarea.selectionEnd;
+  const selectedText = textarea.value.substring(start, end);
+  
+  let formattedText = '';
+  switch(command) {
+    case 'bold':
+      formattedText = `**${selectedText}**`;
+      break;
+    case 'italic':
+      formattedText = `*${selectedText}*`;
+      break;
+    case 'underline':
+      formattedText = `__${selectedText}__`;
+      break;
+  }
+  
+  textarea.value = textarea.value.substring(0, start) + formattedText + textarea.value.substring(end);
+  textarea.focus();
+  textarea.setSelectionRange(start + formattedText.length, start + formattedText.length);
+}
+
+function insertText(text) {
+  const textarea = document.querySelector('.content-editor');
+  const cursorPos = textarea.selectionStart;
+  const textBefore = textarea.value.substring(0, cursorPos);
+  const textAfter = textarea.value.substring(cursorPos);
+  
+  textarea.value = textBefore + text + textAfter;
+  textarea.focus();
+  textarea.setSelectionRange(cursorPos + text.length, cursorPos + text.length);
+}
+
+// Автосохранение каждые 30 секунд
+let autoSaveTimer;
+document.querySelector('.content-editor').addEventListener('input', function() {
+  clearTimeout(autoSaveTimer);
+  autoSaveTimer = setTimeout(function() {
+    console.log('Автосохранение...');
+    // Здесь можно добавить AJAX автосохранение
+  }, 30000);
+});
+</script>
+{% endblock %} 

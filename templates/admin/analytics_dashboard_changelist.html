@@ -1,0 +1,482 @@
+{% extends "admin/base_site.html" %}
+{% load i18n admin_urls static admin_list %}
+
+{% block content %}
+<div class="module">
+    <!-- Заголовок -->
+    <div style="text-align: center; margin: 20px 0 30px 0; padding: 20px 0; border-bottom: 2px solid #e3f2fd;">
+        <h2 style="color: #0c3564; margin-bottom: 10px; font-size: 28px; font-weight: 400;">📊 Аналитика RTS</h2>
+        <p style="color: #546e7a; font-size: 16px; margin: 0;">Обзор ключевых показателей бизнеса</p>
+        
+        <!-- Кнопки действий -->
+        <div style="margin-top: 20px; display: flex; justify-content: center; gap: 15px;">
+            <a href="{% url 'admin:export_analytics_excel' %}" style="background: #1565c0; color: white; padding: 10px 20px; border-radius: 8px; text-decoration: none; font-weight: 500; transition: background-color 0.3s;">
+                📊 Экспорт в Excel
+            </a>
+            <a href="{% url 'admin:refresh_analytics' %}" style="background: #2e7d32; color: white; padding: 10px 20px; border-radius: 8px; text-decoration: none; font-weight: 500; transition: background-color 0.3s;">
+                🔄 Обновить данные
+            </a>
+        </div>
+    </div>
+    
+    <!-- Основные KPI - компактно в одну строку -->
+    <div class="kpi-section" style="margin: 30px 0;">
+        <h3 style="color: #1565c0; margin-bottom: 20px; font-size: 20px; font-weight: 500;">🎯 Ключевые показатели</h3>
+        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px;">
+            <div style="background: white; padding: 20px; border-radius: 12px; box-shadow: 0 2px 8px rgba(21, 101, 192, 0.1); border: 2px solid #e3f2fd; text-align: center;">
+                <div style="font-size: 24px; margin-bottom: 10px; color: #1565c0;">💰</div>
+                <div style="font-size: 18px; margin-bottom: 15px; color: #37474f;">Выручка</div>
+                <div style="font-weight: 600; font-size: 20px; color: #1565c0;">{{ total_revenue }} ₽</div>
+                <div style="font-size: 12px; color: #546e7a; margin-top: 5px;">За месяц: {{ monthly_revenue }} ₽</div>
+            </div>
+            
+            <div style="background: white; padding: 20px; border-radius: 12px; box-shadow: 0 2px 8px rgba(21, 101, 192, 0.1); border: 2px solid #e3f2fd; text-align: center;">
+                <div style="font-size: 24px; margin-bottom: 10px; color: #1565c0;">📊</div>
+                <div style="font-size: 18px; margin-bottom: 15px; color: #37474f;">Заказы</div>
+                <div style="font-weight: 600; font-size: 20px; color: #1565c0;">{{ total_orders }}</div>
+                <div style="font-size: 12px; color: #546e7a; margin-top: 5px;">Активных: {{ active_rentals }}</div>
+            </div>
+            
+            <div style="background: white; padding: 20px; border-radius: 12px; box-shadow: 0 2px 8px rgba(21, 101, 192, 0.1); border: 2px solid #e3f2fd; text-align: center;">
+                <div style="font-size: 24px; margin-bottom: 10px; color: #1565c0;">🔧</div>
+                <div style="font-size: 18px; margin-bottom: 15px; color: #37474f;">Инструменты</div>
+                <div style="font-weight: 600; font-size: 20px; color: #1565c0;">{{ top_tools|length }}</div>
+                <div style="font-size: 12px; color: #546e7a; margin-top: 5px;">Популярных</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Широкая секция: Статистика по месяцам + Популярные инструменты -->
+    <div class="combined-section" style="margin: 30px 0;">
+        <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 20px;">
+            
+            <!-- Статистика по месяцам -->
+            <div style="background: white; padding: 25px; border-radius: 15px; box-shadow: 0 2px 8px rgba(21, 101, 192, 0.1); border: 1px solid #e3f2fd;">
+                <h4 style="color: #1565c0; margin-bottom: 20px; font-size: 18px; font-weight: 500;">📈 Статистика по месяцам</h4>
+                <div style="overflow-x: auto;">
+                    <table style="width: 100%; border-collapse: collapse; font-size: 14px;">
+                        <thead>
+                            <tr style="background: #f5f9ff; border-bottom: 2px solid #e3f2fd;">
+                                <th style="padding: 12px 8px; text-align: left; font-weight: 500; color: #1565c0;">Месяц</th>
+                                <th style="padding: 12px 8px; text-align: center; font-weight: 500; color: #1565c0;">Заказы</th>
+                                <th style="padding: 12px 8px; text-align: center; font-weight: 500; color: #1565c0;">Выручка</th>
+                                <th style="padding: 12px 8px; text-align: center; font-weight: 500; color: #1565c0;">Платежи</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for month in monthly_stats %}
+                            <tr style="border-bottom: 1px solid #f5f9ff;">
+                                <td style="padding: 12px 8px; font-weight: 500; color: #37474f;">{{ month.month_short }}</td>
+                                <td style="padding: 12px 8px; text-align: center; color: #1565c0; font-weight: 600;">{{ month.orders }}</td>
+                                <td style="padding: 12px 8px; text-align: center; color: #2e7d32; font-weight: 600;">{{ month.revenue }} ₽</td>
+                                <td style="padding: 12px 8px; text-align: center; color: #7b1fa2; font-weight: 600;">{{ month.payments }}</td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="4" style="padding: 20px; text-align: center; color: #90a4ae; font-style: italic;">Нет данных</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Популярные инструменты -->
+            <div style="background: white; padding: 25px; border-radius: 15px; box-shadow: 0 2px 8px rgba(21, 101, 192, 0.1); border: 1px solid #e3f2fd;">
+                <h4 style="color: #1565c0; margin-bottom: 20px; font-size: 18px; font-weight: 500;">🔧 Популярные инструменты</h4>
+                {% for tool in top_tools %}
+                <div style="background: #f5f9ff; padding: 12px; border-radius: 8px; margin: 10px 0; border-left: 3px solid #1565c0;">
+                    <div style="font-weight: 600; color: #37474f; margin-bottom: 5px;">{{ tool.name }}</div>
+                    <div style="color: #2e7d32; font-size: 14px;">{{ tool.rental_count }} аренд</div>
+                </div>
+                {% empty %}
+                <div style="text-align: center; color: #90a4ae; font-style: italic; padding: 20px;">Нет данных</div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Широкая секция: Статистика платежей -->
+    <div class="payments-section" style="margin: 30px 0;">
+        <h3 style="color: #1565c0; margin-bottom: 20px; font-size: 20px; font-weight: 500;">💳 Статистика платежей</h3>
+        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px;">
+            
+            <!-- Способы оплаты -->
+            <div style="background: white; padding: 25px; border-radius: 15px; box-shadow: 0 2px 8px rgba(21, 101, 192, 0.1); border: 1px solid #e3f2fd; border-left: 4px solid #1565c0;">
+                <h4 style="color: #1565c0; margin-bottom: 15px; font-size: 16px; font-weight: 500;">💳 Способы оплаты</h4>
+                {% for method in payment_stats.methods %}
+                <div style="display: flex; justify-content: space-between; align-items: center; margin: 10px 0; padding: 12px; background: #f5f9ff; border-radius: 8px;">
+                    <span style="color: #37474f; font-weight: 500; font-size: 14px;">{{ method.payment_method|title }}</span>
+                    <div style="text-align: right;">
+                        <div style="color: #2e7d32; font-weight: 600; font-size: 16px;">{{ method.count }}</div>
+                        <div style="color: #f57c00; font-size: 12px;">{{ method.total_amount }} ₽</div>
+                    </div>
+                </div>
+                {% empty %}
+                <div style="text-align: center; color: #90a4ae; font-style: italic; padding: 20px; font-size: 14px;">Нет данных</div>
+                {% endfor %}
+            </div>
+
+            <!-- Активность по дням недели -->
+            <div style="background: white; padding: 25px; border-radius: 15px; box-shadow: 0 2px 8px rgba(21, 101, 192, 0.1); border: 1px solid #e3f2fd; border-left: 4px solid #1565c0;">
+                <h4 style="color: #1565c0; margin-bottom: 15px; font-size: 16px; font-weight: 500;">📅 Активность по дням</h4>
+                {% for day in payment_stats.daily_payments %}
+                <div style="display: flex; justify-content: space-between; align-items: center; margin: 8px 0; padding: 10px; background: #f5f9ff; border-radius: 8px;">
+                    <span style="color: #37474f; font-weight: 500; font-size: 14px;">{{ day.day_short }}</span>
+                    <span style="color: #1565c0; font-weight: 600; font-size: 16px;">{{ day.count }}</span>
+                </div>
+                {% empty %}
+                <div style="text-align: center; color: #90a4ae; font-style: italic; padding: 20px; font-size: 14px;">Нет данных</div>
+                {% endfor %}
+            </div>
+
+            <!-- Общие показатели -->
+            <div style="background: white; padding: 25px; border-radius: 15px; box-shadow: 0 2px 8px rgba(21, 101, 192, 0.1); border: 1px solid #e3f2fd; border-left: 4px solid #1565c0;">
+                <h4 style="color: #1565c0; margin-bottom: 15px; font-size: 16px; font-weight: 500;">📊 Показатели</h4>
+                <div style="text-align: center;">
+                    <div style="margin: 20px 0; padding: 20px; background: #f5f9ff; border-radius: 12px;">
+                        <div style="color: #546e7a; font-size: 12px; margin-bottom: 8px;">Средний чек</div>
+                        <div class="pulse-animation" style="color: #2e7d32; font-weight: 600; font-size: 22px;">{{ payment_stats.avg_payment|floatformat:0 }} ₽</div>
+                    </div>
+                    <div style="margin: 20px 0; padding: 20px; background: #f5f9ff; border-radius: 12px;">
+                        <div style="color: #546e7a; font-size: 12px; margin-bottom: 8px;">Всего платежей</div>
+                        <div class="pulse-animation" style="color: #1565c0; font-weight: 600; font-size: 22px; animation-delay: 0.3s;">{{ payment_stats.statuses|length }}</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Широкая секция: Внешние источники + График -->
+    <div class="traffic-chart-section" style="margin: 30px 0;">
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+            
+            <!-- Внешние источники трафика -->
+            <div style="background: white; padding: 25px; border-radius: 15px; box-shadow: 0 2px 8px rgba(21, 101, 192, 0.1); border: 1px solid #e3f2fd;">
+                <h4 style="color: #1565c0; margin-bottom: 20px; font-size: 18px; font-weight: 500;">🌐 Внешние источники трафика</h4>
+                
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 20px;">
+                    <!-- Яндекс -->
+                    <div style="background: #f5f9ff; padding: 20px; border-radius: 12px; border: 2px solid #e3f2fd; text-align: center;">
+                        <div style="font-size: 20px; margin-bottom: 10px; color: #d32f2f;">🔍</div>
+                        <div style="font-size: 24px; font-weight: 600; margin-bottom: 5px; color: #1565c0;">{{ traffic_sources.yandex.total|default:"0" }}</div>
+                        <div style="font-size: 12px; color: #546e7a;">Яндекс</div>
+                    </div>
+                    
+                    <!-- Авито -->
+                    <div style="background: #f5f9ff; padding: 20px; border-radius: 12px; border: 2px solid #e3f2fd; text-align: center;">
+                        <div style="font-size: 20px; margin-bottom: 10px; color: #1976d2;">🏪</div>
+                        <div style="font-size: 24px; font-weight: 600; margin-bottom: 5px; color: #1565c0;">{{ traffic_sources.avito.total|default:"0" }}</div>
+                        <div style="font-size: 12px; color: #546e7a;">Авито</div>
+                    </div>
+                </div>
+                
+                <!-- Последние 7 дней -->
+                <div style="background: #f5f9ff; padding: 15px; border-radius: 10px; border: 1px solid #e3f2fd;">
+                    <div style="font-size: 14px; margin-bottom: 10px; color: #37474f;">Последние 7 дней:</div>
+                    <div style="display: grid; grid-template-columns: 100px 1fr; gap: 8px; align-items: start; margin-bottom: 8px;">
+                        <div style="color: #546e7a; font-size: 12px;">Яндекс</div>
+                        <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+                            {% for val in traffic_sources.yandex.days %}
+                            <div style="background: #e3f2fd; color: #1565c0; padding: 6px 8px; border-radius: 6px; font-weight: 600; min-width: 28px; text-align: center;">{{ val }}</div>
+                            {% empty %}
+                            <div style="color: #90a4ae; font-style: italic;">нет данных</div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    <div style="display: grid; grid-template-columns: 100px 1fr; gap: 8px; align-items: start;">
+                        <div style="color: #546e7a; font-size: 12px;">Авито</div>
+                        <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+                            {% for val in traffic_sources.avito.days %}
+                            <div style="background: #e3f2fd; color: #1565c0; padding: 6px 8px; border-radius: 6px; font-weight: 600; min-width: 28px; text-align: center;">{{ val }}</div>
+                            {% empty %}
+                            <div style="color: #90a4ae; font-style: italic;">нет данных</div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- График активности -->
+            <div style="background: white; padding: 25px; border-radius: 15px; box-shadow: 0 2px 8px rgba(21, 101, 192, 0.1); border: 1px solid #e3f2fd;">
+                <h4 style="color: #1565c0; margin-bottom: 20px; font-size: 18px; font-weight: 500;">📈 Активность по дням недели</h4>
+                <div style="display: flex; align-items: end; justify-content: space-around; height: auto; padding: 20px 0;">
+                    {% for day in payment_stats.daily_payments %}
+                    <div style="text-align: center; flex: 1; max-width: 60px;">
+                        <div style="background: #1565c0; width: 40px; border-radius: 6px 6px 0 0; margin: 0 auto 8px; min-height: 15px;"></div>
+                        <div style="color: #37474f; font-weight: 500; font-size: 12px; margin-bottom: 5px;">{{ day.day_short }}</div>
+                        <div style="color: #1565c0; font-weight: 600; font-size: 14px;">{{ day.count }}</div>
+                    </div>
+                    {% empty %}
+                    <div style="text-align: center; color: #90a4ae; font-style: italic; padding: 40px; font-size: 14px;">Нет данных</div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Футер -->
+    <div style="text-align: center; margin: 30px 0 20px 0; padding: 20px; background: #f5f9ff; border-radius: 12px; border: 1px solid #e3f2fd;">
+        <p style="color: #546e7a; font-size: 13px; margin: 0;">
+            Данные кэшируются на 30 минут • 
+            Последнее обновление: {{ last_updated|default:"неизвестно" }}
+        </p>
+    </div>
+</div>
+
+<style>
+/* === MODERN DESIGN SYSTEM === */
+:root {
+  --primary-color: #2563eb;
+  --primary-light: #3b82f6;
+  --primary-dark: #1d4ed8;
+  --secondary-color: #64748b;
+  --success-color: #10b981;
+  --warning-color: #f59e0b;
+  --danger-color: #ef4444;
+  --gray-50: #f8fafc;
+  --gray-100: #f1f5f9;
+  --gray-200: #e2e8f0;
+  --gray-300: #cbd5e1;
+  --gray-700: #334155;
+  --gray-800: #1e293b;
+  --gray-900: #0f172a;
+  --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+  --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+  --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+  --shadow-xl: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+  --border-radius: 0.75rem;
+  --border-radius-sm: 0.5rem;
+}
+
+.module {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 2rem;
+    background: linear-gradient(135deg, var(--gray-50) 0%, white 100%);
+    min-height: 100vh;
+}
+
+/* === MODERN CARDS === */
+.kpi-section > div > div,
+.payments-section > div > div,
+.traffic-chart-section > div > div,
+.combined-section div[style*="background: white"] {
+    background: white !important;
+    border-radius: var(--border-radius) !important;
+    box-shadow: var(--shadow-lg) !important;
+    border: none !important;
+    transition: all 0.3s ease !important;
+    position: relative;
+    overflow: hidden;
+}
+
+/* Gradient top border for cards */
+.kpi-section > div > div::before,
+.payments-section > div > div::before,
+.traffic-chart-section > div > div::before,
+.combined-section div[style*="background: white"]::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, var(--primary-color), var(--primary-light));
+}
+
+/* Enhanced hover effects */
+.kpi-section > div > div:hover,
+.payments-section > div > div:hover,
+.traffic-chart-section > div > div:hover,
+.combined-section div[style*="background: white"]:hover {
+    transform: translateY(-4px) !important;
+    box-shadow: var(--shadow-xl) !important;
+}
+
+/* === MODERN BUTTONS === */
+div[style*="background: #1565c0"] {
+    background: linear-gradient(135deg, var(--primary-color), var(--primary-light)) !important;
+    box-shadow: var(--shadow-md) !important;
+    transition: all 0.2s ease !important;
+    border-radius: var(--border-radius-sm) !important;
+}
+
+div[style*="background: #1565c0"]:hover {
+    transform: translateY(-2px) !important;
+    box-shadow: var(--shadow-lg) !important;
+}
+
+div[style*="background: #2e7d32"] {
+    background: linear-gradient(135deg, var(--success-color), #34d399) !important;
+    box-shadow: var(--shadow-md) !important;
+    transition: all 0.2s ease !important;
+    border-radius: var(--border-radius-sm) !important;
+}
+
+div[style*="background: #2e7d32"]:hover {
+    transform: translateY(-2px) !important;
+    box-shadow: var(--shadow-lg) !important;
+}
+
+/* === MODERN INPUTS AND CONTAINERS === */
+div[style*="background: #f5f9ff"] {
+    background: linear-gradient(135deg, var(--gray-50), var(--gray-100)) !important;
+    border-radius: var(--border-radius-sm) !important;
+    transition: all 0.2s ease !important;
+}
+
+/* === ENHANCED TABLES === */
+table {
+    border-radius: var(--border-radius-sm) !important;
+    overflow: hidden !important;
+    box-shadow: var(--shadow-sm) !important;
+}
+
+thead tr {
+    background: linear-gradient(135deg, var(--primary-color), var(--primary-light)) !important;
+}
+
+thead th {
+    color: white !important;
+}
+
+tbody tr:hover {
+    background: var(--gray-50) !important;
+    transition: background 0.2s ease !important;
+}
+
+/* === ANIMATED COUNTERS === */
+@keyframes countUp {
+    from { transform: scale(0.8); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+}
+
+div[style*="font-weight: 600; font-size: 20px"],
+div[style*="font-weight: 600; font-size: 22px"],
+div[style*="font-size: 24px; font-weight: 600"] {
+    animation: countUp 0.6s ease-out !important;
+}
+
+/* === PROGRESS BARS === */
+.progress-bar {
+    height: 6px;
+    background: var(--gray-200);
+    border-radius: 3px;
+    overflow: hidden;
+    margin-top: 8px;
+}
+
+.progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--primary-color), var(--primary-light));
+    border-radius: 3px;
+    transition: width 1s ease-out;
+    animation: fillProgress 1.5s ease-out;
+}
+
+@keyframes fillProgress {
+    from { width: 0; }
+}
+
+/* === FLOATING ANIMATIONS === */
+@keyframes float {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-10px); }
+}
+
+.floating-icon {
+    animation: float 3s ease-in-out infinite;
+}
+
+/* === PULSE EFFECT === */
+@keyframes pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+}
+
+.pulse-animation {
+    animation: pulse 2s ease-in-out infinite;
+}
+
+/* === ЗАГОЛОВКИ === */
+h2, h3, h4 {
+    color: var(--primary-color) !important;
+    /* Убираем градиентный текст, чтобы эмодзи были видны */
+}
+
+/* === LOADING SHIMMER === */
+@keyframes shimmer {
+    0% { background-position: -200px 0; }
+    100% { background-position: calc(200px + 100%) 0; }
+}
+
+.shimmer {
+    background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+    background-size: 200px 100%;
+    animation: shimmer 1.5s infinite;
+}
+
+/* === RESPONSIVE IMPROVEMENTS === */
+@media (max-width: 1200px) {
+    .combined-section > div,
+    .traffic-chart-section > div {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 768px) {
+    .module {
+        padding: 1rem;
+    }
+    
+    .kpi-section > div {
+        grid-template-columns: repeat(2, 1fr);
+    }
+    
+    .payments-section > div {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 480px) {
+    .kpi-section > div {
+        grid-template-columns: 1fr;
+    }
+    
+    h2 {
+        font-size: 24px !important;
+    }
+    
+    h3 {
+        font-size: 18px !important;
+    }
+}
+
+/* === MICRO INTERACTIONS === */
+.kpi-section > div > div:active {
+    transform: translateY(-2px) scale(0.98) !important;
+}
+
+/* === SCROLL ANIMATIONS === */
+@keyframes slideInUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.kpi-section, .payments-section, .traffic-chart-section, .combined-section {
+    animation: slideInUp 0.6s ease-out;
+}
+
+.kpi-section { animation-delay: 0.1s; }
+.combined-section { animation-delay: 0.2s; }
+.payments-section { animation-delay: 0.3s; }
+.traffic-chart-section { animation-delay: 0.4s; }
+</style>
+{% endblock %} 

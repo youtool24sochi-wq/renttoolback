@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Заказ завершен</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            margin: 0;
+            padding: 0;
+            background-color: #f8f9fa;
+        }
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background-color: #ffffff;
+            box-shadow: 0 0 20px rgba(0,0,0,0.1);
+        }
+        .header {
+            background: linear-gradient(135deg, #28a745, #20c997);
+            color: white;
+            padding: 40px 30px;
+            text-align: center;
+        }
+        .header h1 {
+            margin: 0;
+            font-size: 32px;
+            font-weight: 600;
+        }
+        .success-icon {
+            font-size: 64px;
+            margin-bottom: 20px;
+        }
+        .content {
+            padding: 40px 30px;
+        }
+        .thank-you {
+            text-align: center;
+            margin: 30px 0;
+            padding: 30px;
+            background: linear-gradient(135deg, #e8f5e8, #d4edda);
+            border-radius: 12px;
+            border: 2px solid #c3e6cb;
+        }
+        .thank-you h2 {
+            color: #155724;
+            margin: 0 0 15px 0;
+            font-size: 28px;
+        }
+        .thank-you p {
+            color: #155724;
+            font-size: 18px;
+            margin: 0;
+        }
+        .order-summary {
+            background-color: #f8f9fa;
+            border-radius: 12px;
+            padding: 25px;
+            margin: 25px 0;
+            border-left: 4px solid #28a745;
+        }
+        .order-summary h3 {
+            color: #28a745;
+            margin-top: 0;
+            border-bottom: 2px solid #dee2e6;
+            padding-bottom: 15px;
+        }
+        .order-number {
+            font-size: 24px;
+            font-weight: bold;
+            color: #28a745;
+            margin-bottom: 20px;
+        }
+        .item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 0;
+            border-bottom: 1px solid #e9ecef;
+        }
+        .item:last-child {
+            border-bottom: none;
+        }
+        .item-name {
+            font-weight: 500;
+            color: #495057;
+            font-size: 16px;
+        }
+        .item-details {
+            text-align: right;
+            color: #6c757d;
+        }
+        .total-section {
+            background-color: #e8f5e8;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+            text-align: center;
+        }
+        .total-amount {
+            font-size: 24px;
+            font-weight: bold;
+            color: #155724;
+        }
+        .feedback-section {
+            background-color: #fff3cd;
+            border: 1px solid #ffeaa7;
+            border-radius: 8px;
+            padding: 25px;
+            margin: 25px 0;
+            text-align: center;
+        }
+        .feedback-section h4 {
+            color: #856404;
+            margin-top: 0;
+        }
+        .rating-stars {
+            font-size: 24px;
+            margin: 15px 0;
+        }
+        .star {
+            color: #ffc107;
+            margin: 0 2px;
+        }
+        .action-buttons {
+            text-align: center;
+            margin: 30px 0;
+        }
+        .btn {
+            display: inline-block;
+            padding: 14px 28px;
+            margin: 0 10px;
+            background-color: #28a745;
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: 500;
+            font-size: 16px;
+            transition: all 0.3s;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .btn:hover {
+            background-color: #218838;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+        .btn-secondary {
+            background-color: #6c757d;
+        }
+        .btn-secondary:hover {
+            background-color: #545b62;
+        }
+        .footer {
+            background-color: #f8f9fa;
+            padding: 30px;
+            text-align: center;
+            color: #6c757d;
+            border-top: 1px solid #dee2e6;
+        }
+        .social-links {
+            margin: 20px 0;
+        }
+        .social-links a {
+            display: inline-block;
+            margin: 0 10px;
+            color: #6c757d;
+            text-decoration: none;
+            font-size: 18px;
+        }
+        .social-links a:hover {
+            color: #28a745;
+        }
+        .next-steps {
+            background-color: #e3f2fd;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+            border-left: 4px solid #2196f3;
+        }
+        .next-steps h4 {
+            color: #1976d2;
+            margin-top: 0;
+        }
+        .step {
+            margin: 10px 0;
+            padding: 10px;
+            background-color: white;
+            border-radius: 6px;
+            border-left: 3px solid #2196f3;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="success-icon">🎉</div>
+            <h1>Заказ успешно завершен!</h1>
+            <p>Спасибо, что выбрали нашу компанию</p>
+        </div>
+        
+        <div class="content">
+            <div class="thank-you">
+                <h2>🙏 Спасибо за ваш заказ!</h2>
+                <p>Мы рады, что вы доверили нам аренду оборудования. Надеемся, что наши услуги оправдали ваши ожидания!</p>
+            </div>
+            
+            <div class="order-summary">
+                <div class="order-number">Заказ #{{ order.id }}</div>
+                <h3>📋 Детали заказа</h3>
+                {% for item in order.items.all %}
+                <div class="item">
+                    <div class="item-name">{{ item.tool.name }}</div>
+                    <div class="item-details">
+                        <div>Количество: {{ item.quantity }}</div>
+                        <div>Срок аренды: {{ item.rental_days }} дней</div>
+                        <div>Стоимость: {{ item.total_price }} ₽</div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            
+            <div class="total-section">
+                <div>Итоговая сумма:</div>
+                <div class="total-amount">{{ order.total_price }} ₽</div>
+            </div>
+            
+            
+            <div class="next-steps">
+                <h4>🚀 Что дальше?</h4>
+                <div class="step">1. Получите оборудование в указанное время</div>
+                <div class="step">2. Используйте оборудование согласно инструкциям</div>
+                <div class="step">3. Верните оборудование в срок</div>
+                <div class="step">4. Оставьте отзыв о наших услугах</div>
+            </div>
+            
+        </div>
+        
+        <div class="footer">
+            <p>💼 Мы всегда готовы помочь с вашими проектами!</p>
+            
+            <div class="contact-info">
+                <h3 class="section-title">📞 Контакты</h3>
+                <p><span class="icon">📧</span> you.tool24@mail.ru</p>
+                <p><span class="icon">📱</span> +7 (938) 874-24-60</p>
+                <p><span class="icon">🌐</span> www.renttoolspeed.ru</p>
+                <p><span class="icon">📍</span> г. Сочи, микрорайон Больничный городок, Промышленный переулок, 6</p>
+            </div>
+            
+            <p>С уважением, команда RentToolSpeed</p>
+            <p><small>© 2025 RentToolSpeed. Все права защищены.</small></p>
+        </div>
+    </div>
+</body>
+</html>

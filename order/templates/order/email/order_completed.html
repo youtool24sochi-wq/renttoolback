@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Заказ завершен - RentToolSpeed</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        
+        body { 
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; 
+            line-height: 1.6; 
+            color: #1a1a1a; 
+            background-color: #f8f9fa;
+            margin: 0;
+            padding: 0;
+        }
+        .container { 
+            max-width: 600px; 
+            margin: 0 auto; 
+            background-color: #ffffff;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        }
+        .header { 
+            background: linear-gradient(135deg, #ff6b35 0%, #f7931e 100%); 
+            color: white; 
+            padding: 40px 30px; 
+            text-align: center; 
+            border-radius: 16px 16px 0 0; 
+        }
+        .content { 
+            background: #f8f9fa; 
+            padding: 40px 30px; 
+            border-radius: 0 0 16px 16px; 
+        }
+        .order-info { 
+            background: white; 
+            padding: 24px; 
+            margin: 24px 0; 
+            border-radius: 12px; 
+            border-left: 4px solid #ff6b35; 
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+        .thank-you { 
+            background: #fff3cd; 
+            padding: 24px; 
+            margin: 24px 0; 
+            border-radius: 12px; 
+            border-left: 4px solid #ff6b35;
+        }
+        .button { 
+            display: inline-block; 
+            padding: 12px 24px; 
+            background: linear-gradient(135deg, #ff6b35 0%, #f7931e 100%); 
+            color: white; 
+            text-decoration: none; 
+            border-radius: 8px; 
+            font-weight: 500;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 8px rgba(255, 107, 53, 0.3);
+        }
+        .button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 16px rgba(255, 107, 53, 0.4);
+        }
+        .footer { 
+            text-align: center; 
+            margin-top: 20px; 
+            color: #6c757d; 
+            font-size: 12px; 
+        }
+        .contact-info {
+            background-color: #f8f9fa;
+            padding: 24px;
+            border-radius: 12px;
+            margin: 24px 0;
+            border: 1px solid #e9ecef;
+        }
+        .contact-info h3 {
+            color: #495057;
+            margin-top: 0;
+            margin-bottom: 16px;
+        }
+        .contact-info p {
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #6c757d;
+        }
+        .icon {
+            font-size: 16px;
+            width: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>✅ Заказ успешно завершен!</h1>
+        </div>
+        
+        <div class="content">
+            <p>Здравствуйте!</p>
+            
+            <p>Ваш заказ <strong>#{{ order.id }}</strong> успешно завершен.</p>
+            
+            <div class="order-info">
+                <h3>Информация о заказе:</h3>
+                <p><strong>Сумма:</strong> {{ order.total_price }} ₽</p>
+                <p><strong>Дата завершения:</strong> {{ order.updated_at|date:"d.m.Y H:i" }}</p>
+                <p><strong>Статус:</strong> Завершен</p>
+            </div>
+            
+            <div class="thank-you">
+                <h3>🎉 Спасибо за выбор RentToolSpeed!</h3>
+                <p>Мы надеемся, что наши инструменты помогли вам в работе. Будем рады видеть вас снова!</p>
+            </div>
+            
+            <p style="text-align: center;">
+                <a href="#" class="button">Оставить отзыв</a>
+            </p>
+        </div>
+                    
+        <div class="contact-info">
+            <h3 class="section-title">📞 Контакты</h3>
+            <p><span class="icon">📧</span> you.tool24@mail.ru</p>
+            <p><span class="icon">📱</span> +7 (938) 874-24-60</p>
+            <p><span class="icon">🌐</span> www.renttoolspeed.ru</p>
+            <p><span class="icon">📍</span> г. Сочи, микрорайон Больничный городок, Промышленный переулок, 6</p>
+        </div>
+        
+        
+        <div class="footer">
+            <p>Это автоматическое уведомление. Пожалуйста, не отвечайте на это письмо.</p>
+            <p>Если у вас есть вопросы, обратитесь в службу поддержки.</p>
+        </div>
+    </div>
+</body>
+</html>

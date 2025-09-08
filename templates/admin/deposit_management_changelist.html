@@ -1,0 +1,41 @@
+{% extends "admin/base_site.html" %}
+{% load i18n admin_urls static admin_list %}
+
+{% block content %}
+<div class="module">
+    <h2>Управление депозитами</h2>
+    
+    <div class="description">
+        <p>Здесь вы можете управлять депозитами пользователей. Выберите пользователя для управления его депозитом.</p>
+    </div>
+    
+    <div class="results">
+        <table>
+            <thead>
+                <tr>
+                    <th>Пользователь</th>
+                    <th>Текущий баланс</th>
+                    <th>Последняя операция</th>
+                    <th>Действия</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for user in users %}
+                <tr>
+                    <td>{{ user.email }}</td>
+                    <td>{{ user.balance }} ₽</td>
+                    <td>{{ user.last_operation|default:"Нет операций" }}</td>
+                    <td>
+                        <a href="{% url 'admin:manage_deposit' %}?user_id={{ user.user.id }}" class="button">Управлять</a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="4">Нет пользователей с депозитами</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %} 

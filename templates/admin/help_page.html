@@ -1,0 +1,158 @@
+{% extends "admin/base_site.html" %}
+{% load static %}
+
+{% block title %}{{ page_title }} | {{ site_title }}{% endblock %}
+
+{% block extrastyle %}
+<style>
+    .help-content {
+        background: white;
+        padding: 20px;
+        border-radius: 8px;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        margin: 20px 0;
+    }
+    
+    .help-content h1 {
+        color: #2c3e50;
+        border-bottom: 2px solid #3498db;
+        padding-bottom: 10px;
+        margin-bottom: 20px;
+    }
+    
+    .help-content h2 {
+        color: #34495e;
+        margin-top: 30px;
+        margin-bottom: 15px;
+    }
+    
+    .help-content h3 {
+        color: #7f8c8d;
+        margin-top: 25px;
+        margin-bottom: 10px;
+    }
+    
+    .help-content p {
+        line-height: 1.6;
+        margin-bottom: 15px;
+    }
+    
+    .help-content code {
+        background: #f8f9fa;
+        padding: 2px 6px;
+        border-radius: 4px;
+        font-family: 'Courier New', monospace;
+        color: #e74c3c;
+    }
+    
+    .help-content pre {
+        background: #f8f9fa;
+        padding: 15px;
+        border-radius: 6px;
+        overflow-x: auto;
+        border-left: 4px solid #3498db;
+    }
+    
+    .help-content blockquote {
+        border-left: 4px solid #bdc3c7;
+        margin: 20px 0;
+        padding: 10px 20px;
+        background: #ecf0f1;
+        font-style: italic;
+    }
+    
+    .help-content table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 20px 0;
+    }
+    
+    .help-content th,
+    .help-content td {
+        border: 1px solid #ddd;
+        padding: 8px 12px;
+        text-align: left;
+    }
+    
+    .help-content th {
+        background: #f8f9fa;
+        font-weight: bold;
+    }
+    
+    .help-content ul,
+    .help-content ol {
+        margin: 15px 0;
+        padding-left: 30px;
+    }
+    
+    .help-content li {
+        margin-bottom: 8px;
+    }
+    
+    .help-navigation {
+        background: #f8f9fa;
+        padding: 15px;
+        border-radius: 6px;
+        margin-bottom: 20px;
+        border: 1px solid #dee2e6;
+    }
+    
+    .help-navigation a {
+        color: #007bff;
+        text-decoration: none;
+        margin-right: 20px;
+        padding: 5px 10px;
+        border-radius: 4px;
+        transition: background-color 0.2s;
+    }
+    
+    .help-navigation a:hover {
+        background: #e9ecef;
+        text-decoration: none;
+    }
+    
+    .help-navigation a.active {
+        background: #007bff;
+        color: white;
+    }
+</style>
+{% endblock %}
+
+{% block breadcrumbs %}
+<div class="breadcrumbs">
+    <a href="{% url 'admin:index' %}">Главная</a>
+    &rsaquo; <a href="{% url 'admin:help_index' %}">Справка</a>
+    {% if page_name != 'index' %}
+        &rsaquo; {{ page_title }}
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block content %}
+<div id="content-main">
+    <div class="help-navigation">
+        <a href="{% url 'admin:help_index' %}" {% if page_name == 'index' %}class="active"{% endif %}>
+            Главная
+        </a>
+        <a href="{% url 'admin:help_page' 'quick-start' %}" {% if page_name == 'quick-start' %}class="active"{% endif %}>
+            Быстрый старт
+        </a>
+        <a href="{% url 'admin:help_page' 'tools' %}" {% if page_name == 'tools' %}class="active"{% endif %}>
+            Инструменты
+        </a>
+        <a href="{% url 'admin:help_page' 'orders' %}" {% if page_name == 'orders' %}class="active"{% endif %}>
+            Заказы
+        </a>
+        <a href="{% url 'admin:help_page' 'payments' %}" {% if page_name == 'payments' %}class="active"{% endif %}>
+            Платежи
+        </a>
+        <a href="{% url 'admin:help_page' 'dashboard' %}" {% if page_name == 'dashboard' %}class="active"{% endif %}>
+            Панель управления
+        </a>
+    </div>
+    
+    <div class="help-content">
+        {{ content|safe }}
+    </div>
+</div>
+{% endblock %}

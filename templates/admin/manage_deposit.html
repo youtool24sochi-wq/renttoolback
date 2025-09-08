@@ -1,0 +1,74 @@
+{% extends "admin/base_site.html" %}
+{% load i18n admin_urls static admin_list %}
+
+{% block content %}
+<div class="module">
+    <h2>{{ title }}</h2>
+    
+    <div class="description">
+        <p><strong>Пользователь:</strong> {{ user.username }}</p>
+        <p><strong>Текущий баланс:</strong> {{ balance }} ₽</p>
+    </div>
+    
+    <div class="results">
+        <h3>Добавить операцию</h3>
+        <form method="post">
+            {% csrf_token %}
+            <table>
+                <tr>
+                    <td><label for="amount">Сумма:</label></td>
+                    <td><input type="number" name="amount" id="amount" step="0.01" required></td>
+                </tr>
+                <tr>
+                    <td><label for="operation_type">Тип операции:</label></td>
+                    <td>
+                        <select name="operation_type" id="operation_type" required>
+                            <option value="deposit">Пополнение</option>
+                            <option value="withdrawal">Списание</option>
+                            <option value="rental_payment">Оплата аренды</option>
+                            <option value="refund">Возврат</option>
+                        </select>
+                    </td>
+                </tr>
+                <tr>
+                    <td><label for="description">Описание:</label></td>
+                    <td><textarea name="description" id="description" rows="3"></textarea></td>
+                </tr>
+                <tr>
+                    <td colspan="2">
+                        <input type="submit" value="Выполнить операцию" class="button">
+                    </td>
+                </tr>
+            </table>
+        </form>
+        
+        <h3>История операций</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>Дата</th>
+                    <th>Тип</th>
+                    <th>Сумма</th>
+                    <th>Баланс после</th>
+                    <th>Описание</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for deposit in deposits %}
+                <tr>
+                    <td>{{ deposit.created_at|date:"d.m.Y H:i" }}</td>
+                    <td>{{ deposit.get_operation_type_display }}</td>
+                    <td>{{ deposit.amount }} ₽</td>
+                    <td>{{ deposit.balance_after }} ₽</td>
+                    <td>{{ deposit.description|default:"-" }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5">Нет операций</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %} 

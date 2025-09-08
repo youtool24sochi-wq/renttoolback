@@ -1,0 +1,1278 @@
+{% extends "admin/base_site.html" %}
+{% load i18n admin_urls static %}
+
+{% block extrastyle %}
+  {{ block.super }}
+  <link rel="stylesheet" type="text/css" href="{% static "admin/css/forms.css" %}">
+  <script src="{% static 'admin/js/jquery.init.js' %}"></script>
+  <script src="{% static 'admin/js/core.js' %}"></script>
+  <script src="{% static 'admin/js/SelectFilter2.js' %}"></script>
+<style>
+/* === MODERN DESIGN SYSTEM === */
+:root {
+  --primary-color: #2563eb;
+  --primary-light: #3b82f6;
+  --primary-dark: #1d4ed8;
+  --secondary-color: #64748b;
+  --success-color: #10b981;
+  --warning-color: #f59e0b;
+  --danger-color: #ef4444;
+  --gray-50: #f8fafc;
+  --gray-100: #f1f5f9;
+  --gray-200: #e2e8f0;
+  --gray-300: #cbd5e1;
+  --gray-700: #334155;
+  --gray-800: #1e293b;
+  --gray-900: #0f172a;
+  --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+  --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+  --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+  --shadow-xl: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+  --border-radius: 0.75rem;
+  --border-radius-sm: 0.5rem;
+}
+
+/* === CONTAINER & LAYOUT === */
+.form-container {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 2rem;
+  background: #ffffff;
+  min-height: 100vh;
+}
+
+.form-container h1 {
+  text-align: center;
+  color: var(--gray-900);
+  font-size: 2.5rem;
+  font-weight: 700;
+  margin-bottom: 2rem;
+  background: linear-gradient(135deg, var(--primary-color), var(--primary-light));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* === GRID LAYOUT === */
+.sections-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2rem;
+  margin-bottom: 2rem;
+}
+
+.sections-grid.single {
+  grid-template-columns: 1fr;
+}
+
+.sections-grid.three {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+/* === MODERN CARDS === */
+.form-section {
+  background: white;
+  border-radius: var(--border-radius);
+  box-shadow: var(--shadow-lg);
+  padding: 2rem;
+  border: none;
+  transition: all 0.3s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.form-section::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, var(--primary-color), var(--primary-light));
+}
+
+.form-section:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-xl);
+}
+
+.form-section h3 {
+  margin: 0 0 1.5rem 0;
+  color: var(--gray-900);
+  font-size: 1.5rem;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  border: none;
+  padding: 0;
+}
+
+.section-icon {
+  width: 2rem;
+  height: 2rem;
+  background: linear-gradient(135deg, var(--primary-color), var(--primary-light));
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1rem;
+}
+
+/* === MODERN FORM ELEMENTS === */
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.form-row.full {
+  grid-template-columns: 1fr;
+}
+
+.form-group {
+  margin-bottom: 1.5rem;
+}
+
+.form-group label {
+  display: block;
+  margin-bottom: 0.5rem;
+  font-weight: 600;
+  color: var(--gray-700);
+  font-size: 0.875rem;
+  text-transform: uppercase;
+  letter-spacing: 0.025em;
+}
+
+.form-group input,
+.form-group select,
+.form-group textarea {
+  width: 100%;
+  padding: 0.75rem 1rem;
+  border: 2px solid var(--gray-200);
+  border-radius: var(--border-radius-sm);
+  font-size: 1rem;
+  transition: all 0.2s ease;
+  background: var(--gray-50);
+}
+
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
+  outline: none;
+  border-color: var(--primary-color);
+  background: white;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+  transform: translateY(-1px);
+}
+
+.form-group input[readonly] {
+  background: var(--gray-100);
+  color: var(--gray-600);
+  cursor: not-allowed;
+  border-color: var(--gray-300);
+}
+
+.form-group input[readonly]:focus {
+  transform: none;
+  box-shadow: none;
+  border-color: var(--gray-300);
+}
+
+.help-text {
+  font-size: 0.75rem;
+  color: var(--secondary-color);
+  margin-top: 0.25rem;
+  font-style: italic;
+}
+
+/* === MODERN COMPONENTS === */
+.errorlist {
+  color: var(--danger-color);
+  font-size: 0.75rem;
+  margin-top: 0.5rem;
+  list-style: none;
+  padding: 0;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  border-radius: var(--border-radius-sm);
+  padding: 0.5rem;
+}
+
+/* === OCR SECTION === */
+.ocr-upload-section {
+  background: linear-gradient(135deg, var(--gray-50), var(--gray-100));
+  border: 2px dashed var(--primary-color);
+  border-radius: var(--border-radius);
+  padding: 2rem;
+  text-align: center;
+  margin: 1.5rem 0;
+  transition: all 0.3s ease;
+}
+
+.ocr-upload-section:hover {
+  border-color: var(--primary-light);
+  background: linear-gradient(135deg, var(--gray-100), var(--gray-200));
+}
+
+.ocr-loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  padding: 2rem;
+}
+
+.spinner {
+  border: 4px solid var(--gray-200);
+  border-top: 4px solid var(--primary-color);
+  border-radius: 50%;
+  width: 3rem;
+  height: 3rem;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+.confidence-high { color: var(--success-color); }
+.confidence-medium { color: var(--warning-color); }
+.confidence-low { color: var(--danger-color); }
+
+.ocr-preview {
+  text-align: left;
+  margin: 1.5rem 0;
+  padding: 1.5rem;
+  background: white;
+  border: 1px solid var(--gray-200);
+  border-radius: var(--border-radius-sm);
+  box-shadow: var(--shadow-sm);
+}
+
+.ocr-data-list {
+  list-style: none;
+  padding: 0;
+  margin: 1rem 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+}
+
+.ocr-data-list li {
+  padding: 0.75rem;
+  background: var(--gray-50);
+  border-radius: var(--border-radius-sm);
+  border: 1px solid var(--gray-200);
+}
+
+/* === MODERN BUTTONS === */
+.btn {
+  padding: 0.75rem 1.5rem;
+  margin: 0.25rem;
+  border: none;
+  border-radius: var(--border-radius-sm);
+  cursor: pointer;
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  transition: all 0.2s ease;
+  text-transform: uppercase;
+  letter-spacing: 0.025em;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, var(--primary-color), var(--primary-light));
+  color: white;
+  box-shadow: var(--shadow-md);
+}
+
+.btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-lg);
+  background: linear-gradient(135deg, var(--primary-dark), var(--primary-color));
+}
+
+.btn-primary:disabled {
+  background: var(--gray-300);
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+.btn-success {
+  background: linear-gradient(135deg, var(--success-color), #34d399);
+  color: white;
+  box-shadow: var(--shadow-md);
+}
+
+.btn-success:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-lg);
+}
+
+.btn-secondary {
+  background: var(--gray-300);
+  color: var(--gray-700);
+}
+
+.btn-secondary:hover {
+  background: var(--gray-400);
+}
+
+.btn-sm {
+  padding: 0.5rem 1rem;
+  font-size: 0.75rem;
+}
+
+.submit-btn {
+  background: linear-gradient(135deg, var(--success-color), #34d399);
+  color: white;
+  border: none;
+  padding: 1rem 3rem;
+  border-radius: var(--border-radius);
+  cursor: pointer;
+  font-size: 1.125rem;
+  font-weight: 700;
+  box-shadow: var(--shadow-lg);
+  transition: all 0.3s ease;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.submit-btn:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-xl);
+}
+
+/* === TOOLS SECTION === */
+.tools-container {
+  border: 2px dashed var(--gray-300);
+  padding: 2rem;
+  border-radius: var(--border-radius);
+  margin: 1.5rem 0;
+  background: var(--gray-50);
+}
+
+.tool-item {
+  background: white;
+  padding: 1.5rem;
+  margin: 1rem 0;
+  border: 1px solid var(--gray-200);
+  border-radius: var(--border-radius-sm);
+  position: relative;
+  box-shadow: var(--shadow-sm);
+  transition: all 0.2s ease;
+}
+
+.tool-item:hover {
+  box-shadow: var(--shadow-md);
+}
+
+.tool-item .remove-tool {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  background: var(--danger-color);
+  color: white;
+  border: none;
+  border-radius: 50%;
+  width: 2rem;
+  height: 2rem;
+  cursor: pointer;
+  font-size: 0.875rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+}
+
+.tool-item .remove-tool:hover {
+  background: #dc2626;
+  transform: scale(1.1);
+}
+
+.add-tool-btn {
+  background: linear-gradient(135deg, var(--success-color), #34d399);
+  color: white;
+  border: none;
+  padding: 1rem 2rem;
+  border-radius: var(--border-radius-sm);
+  cursor: pointer;
+  font-size: 1rem;
+  font-weight: 600;
+  transition: all 0.2s ease;
+  box-shadow: var(--shadow-md);
+}
+
+.add-tool-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-lg);
+}
+
+/* === TOTAL AMOUNT === */
+.total-amount {
+  background: linear-gradient(135deg, var(--primary-color), var(--primary-light));
+  color: white;
+  padding: 2rem;
+  border-radius: var(--border-radius);
+  text-align: center;
+  font-size: 1.25rem;
+  font-weight: 700;
+  box-shadow: var(--shadow-lg);
+  margin: 2rem 0;
+}
+
+/* === ALERTS === */
+.alert {
+  padding: 1rem 1.5rem;
+  margin: 1rem 0;
+  border-radius: var(--border-radius-sm);
+  border: 1px solid transparent;
+}
+
+.alert-info {
+  background: #eff6ff;
+  border-color: #bfdbfe;
+  color: #1e40af;
+}
+
+.alert-warning {
+  background: #fffbeb;
+  border-color: #fed7aa;
+  color: #d97706;
+}
+
+.alert-success {
+  background: #f0fdf4;
+  border-color: #bbf7d0;
+  color: #166534;
+}
+
+/* === RESPONSIVE === */
+@media (max-width: 768px) {
+  .sections-grid {
+    grid-template-columns: 1fr;
+  }
+  .form-row {
+    grid-template-columns: 1fr;
+  }
+  .ocr-data-list {
+    grid-template-columns: 1fr;
+  }
+}
+</style>
+{% endblock %}
+
+{% block breadcrumbs %}
+<div class="breadcrumbs">
+<a href="{% url 'admin:index' %}">{% trans 'Home' %}</a>
+&rsaquo; <a href="{% url 'admin:app_list' app_label='document' %}">Документы</a>
+&rsaquo; Создание договора
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="form-container">
+  <h1>✨ Создание договора вручную</h1>
+        
+  <form method="post" id="contract-form">
+    {% csrf_token %}
+    {{ form.contract_type }}
+    
+    <!-- Grid Layout for Sections -->
+    <div class="sections-grid">
+      <!-- Данные клиента -->
+      <div class="form-section">
+        <h3>
+          <span class="section-icon">👤</span>
+          Данные клиента
+        </h3>
+      
+                <div class="form-row">
+        <div class="form-group">
+          <label for="{{ form.user_id.id_for_label }}">{{ form.user_id.label }}</label>
+                        {{ form.user_id }}
+                        {% if form.user_id.errors %}
+            <ul class="errorlist">{{ form.user_id.errors }}</ul>
+                        {% endif %}
+                    </div>
+        <div class="form-group">
+          <label for="{{ form.client_name.id_for_label }}">{{ form.client_name.label }}</label>
+                        {{ form.client_name }}
+                        {% if form.client_name.errors %}
+            <ul class="errorlist">{{ form.client_name.errors }}</ul>
+                        {% endif %}
+                    </div>
+      </div>
+      
+      <div class="form-row">
+        <div class="form-group">
+          <label for="{{ form.client_phone.id_for_label }}">{{ form.client_phone.label }}</label>
+                        {{ form.client_phone }}
+                        {% if form.client_phone.errors %}
+            <ul class="errorlist">{{ form.client_phone.errors }}</ul>
+          {% endif %}
+        </div>
+        <div class="form-group">
+          <label for="{{ form.work_address.id_for_label }}">{{ form.work_address.label }}</label>
+          {{ form.work_address }}
+          {% if form.work_address.errors %}
+            <ul class="errorlist">{{ form.work_address.errors }}</ul>
+                        {% endif %}
+                    </div>
+                </div>
+                
+                <div class="form-row">
+        <div class="form-group">
+          <label for="{{ form.passport_series.id_for_label }}">{{ form.passport_series.label }}</label>
+                        {{ form.passport_series }}
+                        {% if form.passport_series.errors %}
+            <ul class="errorlist">{{ form.passport_series.errors }}</ul>
+                        {% endif %}
+                    </div>
+        <div class="form-group">
+          <label for="{{ form.passport_number.id_for_label }}">{{ form.passport_number.label }}</label>
+                        {{ form.passport_number }}
+                        {% if form.passport_number.errors %}
+            <ul class="errorlist">{{ form.passport_number.errors }}</ul>
+                        {% endif %}
+                    </div>
+                </div>
+                
+                <div class="form-row">
+        <div class="form-group">
+          <label for="{{ form.passport_issued.id_for_label }}">{{ form.passport_issued.label }}</label>
+                        {{ form.passport_issued }}
+                        {% if form.passport_issued.errors %}
+            <ul class="errorlist">{{ form.passport_issued.errors }}</ul>
+                        {% endif %}
+                    </div>
+        <div class="form-group">
+          <label for="{{ form.passport_date.id_for_label }}">{{ form.passport_date.label }}</label>
+                        {{ form.passport_date }}
+                        {% if form.passport_date.errors %}
+            <ul class="errorlist">{{ form.passport_date.errors }}</ul>
+                        {% endif %}
+                    </div>
+                </div>
+                
+                <div class="form-row">
+        <div class="form-group">
+          <label for="{{ form.passport_department.id_for_label }}">{{ form.passport_department.label }}</label>
+                        {{ form.passport_department }}
+                        {% if form.passport_department.errors %}
+            <ul class="errorlist">{{ form.passport_department.errors }}</ul>
+                        {% endif %}
+                    </div>
+                </div>
+                
+                <div class="form-row">
+        <div class="form-group">
+          <label for="{{ form.start_date.id_for_label }}">{{ form.start_date.label }}</label>
+                        {{ form.start_date }}
+                        {% if form.start_date.errors %}
+            <ul class="errorlist">{{ form.start_date.errors }}</ul>
+                        {% endif %}
+                    </div>
+                </div>
+      </div>
+
+      <!-- OCR Загрузка паспорта -->
+      <div class="form-section">
+        <h3>
+          <span class="section-icon">📷</span>
+          OCR Распознавание
+        </h3>
+      
+      <div class="ocr-upload-section">
+        <div class="form-group">
+          <label for="passport_image_upload">Загрузить изображение паспорта:</label>
+          <input type="file" 
+                 id="passport_image_upload" 
+                 name="passport_image" 
+                 accept=".jpg,.jpeg,.png,.pdf"
+                 class="form-control">
+          <p class="help-text">
+            Поддерживаемые форматы: JPG, PNG, PDF. Максимальный размер: 10 МБ.
+            <br>Для лучшего результата используйте четкие изображения разворота паспорта.
+          </p>
+        </div>
+        
+        <div class="form-group">
+          <button type="button" id="process_ocr_btn" class="btn btn-primary" disabled>
+            🔍 Распознать данные паспорта
+          </button>
+        </div>
+        
+        <!-- Индикатор загрузки -->
+        <div id="ocr_loading" class="ocr-loading" style="display: none;">
+          <div class="spinner"></div>
+          <p>Обработка изображения... Это может занять до 30 секунд.</p>
+        </div>
+        
+        <!-- Результат OCR -->
+        <div id="ocr_result" class="ocr-result" style="display: none;">
+          <div class="alert alert-info">
+            <strong>Результат распознавания:</strong>
+            <span id="ocr_confidence"></span>
+            <br>
+            <button type="button" id="apply_ocr_data" class="btn btn-success btn-sm">
+              ✓ Применить данные
+            </button>
+            <button type="button" id="cancel_ocr_data" class="btn btn-secondary btn-sm">
+              ✗ Отменить
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Tools Section -->
+    <div class="sections-grid single">
+      <div class="form-section">
+        <h3>
+          <span class="section-icon">🔧</span>
+          Инструменты
+        </h3>
+      
+        <div class="tools-container">
+          <div id="tools-list">
+            <!-- Инструменты будут добавляться сюда -->
+          </div>
+                  
+          <button type="button" class="add-tool-btn" onclick="addTool()">
+            ➕ Добавить инструмент
+          </button>
+        </div>
+                  
+        {{ form.tools }}
+        {% if form.tools.errors %}
+          <ul class="errorlist">{{ form.tools.errors }}</ul>
+        {% endif %}
+      </div>
+    </div>
+    
+    <!-- Summary Section -->
+    <div class="sections-grid single">
+      <div class="form-section">
+        <h3>
+          <span class="section-icon">💰</span>
+          Итоговая информация
+        </h3>
+      
+        <div class="form-row">
+          <div class="form-group">
+            <label for="{{ form.total_amount.id_for_label }}">{{ form.total_amount.label }}</label>
+            {{ form.total_amount }}
+            {% if form.total_amount.errors %}
+              <ul class="errorlist">{{ form.total_amount.errors }}</ul>
+            {% endif %}
+          </div>
+          
+          <div class="form-group">
+            <label for="{{ form.discount.id_for_label }}">{{ form.discount.label }}</label>
+            {{ form.discount }}
+            {% if form.discount.errors %}
+              <ul class="errorlist">{{ form.discount.errors }}</ul>
+            {% endif %}
+          </div>
+        </div>
+                    
+        <div class="form-row full">
+          <div class="form-group">
+            <label for="{{ form.contract_number.id_for_label }}">{{ form.contract_number.label }}</label>
+            <input type="text" name="{{ form.contract_number.name }}" id="{{ form.contract_number.id_for_label }}" value="{{ contract_number }}" class="form-control">
+            {% if form.contract_number.errors %}
+              <ul class="errorlist">{{ form.contract_number.errors }}</ul>
+            {% endif %}
+          </div>
+        </div>
+        
+        <div class="total-amount">
+          Общая сумма: <span id="total-display">0.00</span> ₽
+          <br>
+          С учетом скидки: <span id="total-with-discount">0.00</span> ₽
+        </div>
+      </div>
+    </div>
+    
+    <!-- Submit Section -->
+    <div style="display: flex; justify-content: center; align-items: center; margin: 3rem 0;">
+      <button type="submit" class="submit-btn">
+        📄 Создать заказ
+      </button>
+    </div>
+  </form>
+</div>
+
+<script>
+let toolCounter = 0;
+
+// AJAX функции
+function loadUserData(userId) {
+  if (!userId) return;
+  
+  // Получаем contract_type из скрытого поля формы
+  const contractType = document.getElementById('id_contract_type').value;
+  
+  fetch(`/admin/ajax/get_user_data/${userId}/${contractType}/`, {
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest',
+                        'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value,
+                    }
+                })
+  .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+      document.getElementById('id_client_name').value = data.full_name || '';
+      document.getElementById('id_client_phone').value = data.phone || '';
+      document.getElementById('id_passport_series').value = data.passport_series || '';
+      document.getElementById('id_passport_number').value = data.passport_number || '';
+      document.getElementById('id_passport_issued').value = data.passport_issued || '';
+      document.getElementById('id_passport_date').value = data.passport_date || '';
+      document.getElementById('id_passport_department').value = data.passport_department || '';
+      document.getElementById('id_work_address').value = data.address || '';
+                    }
+                })
+  .catch(error => console.error('Error loading user data:', error));
+}
+
+function loadToolData(toolId, toolCounter) {
+  if (!toolId) return;
+  
+  fetch(`/admin/ajax/get_tool_data/${toolId}/`, {
+    headers: {
+      'X-Requested-With': 'XMLHttpRequest',
+      'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value,
+    }
+  })
+  .then(response => response.json())
+  .then(data => {
+    if (data.success) {
+      const toolNameInput = document.querySelector(`input[name="tool_name_${toolCounter}"]`);
+      const toolPriceInput = document.querySelector(`input[name="tool_price_${toolCounter}"]`);
+      const toolEndDateInput = document.querySelector(`input[name="tool_end_date_${toolCounter}"]`);
+      
+      if (toolNameInput) toolNameInput.value = data.name || '';
+      if (toolPriceInput) toolPriceInput.value = data.price || '';
+      
+      // Устанавливаем дату окончания по умолчанию (завтрашний день)
+      if (toolEndDateInput) {
+        const tomorrow = new Date();
+        tomorrow.setDate(tomorrow.getDate() + 1);
+        toolEndDateInput.value = tomorrow.toISOString().split('T')[0];
+      }
+      
+      // Отображаем информацию об акте приема-передачи
+      displayAcceptanceAct(data.acceptance_act, toolCounter);
+      
+      calculateTotal();
+    }
+  })
+  .catch(error => console.error('Error loading tool data:', error));
+}
+
+function updateToolName(toolId, toolSelectValue) {
+  if (!toolSelectValue) {
+    // Если инструмент не выбран, скрываем информацию об акте
+    const actContainer = document.getElementById(`acceptance-act-${toolId}`);
+    if (actContainer) {
+      actContainer.style.display = 'none';
+    }
+    return;
+  }
+  
+  const selectedOption = document.querySelector(`select[name="tool_id_${toolId}"] option[value="${toolSelectValue}"]`);
+  if (selectedOption) {
+    const toolNameInput = document.querySelector(`input[name="tool_name_${toolId}"]`);
+    const toolPriceInput = document.querySelector(`input[name="tool_price_${toolId}"]`);
+    const toolEndDateInput = document.querySelector(`input[name="tool_end_date_${toolId}"]`);
+    
+    if (toolNameInput) toolNameInput.value = selectedOption.dataset.name || '';
+    if (toolPriceInput) toolPriceInput.value = selectedOption.dataset.price || '';
+    
+    // Устанавливаем дату окончания по умолчанию (завтрашний день)
+    if (toolEndDateInput) {
+      const tomorrow = new Date();
+      tomorrow.setDate(tomorrow.getDate() + 1);
+      toolEndDateInput.value = tomorrow.toISOString().split('T')[0];
+    }
+    
+    // Загружаем данные через AJAX для получения информации об акте приема-передачи
+    loadToolData(toolSelectValue, toolId);
+    
+    calculateTotal();
+  }
+}
+
+function addTool() {
+  toolCounter++;
+  const toolsList = document.getElementById('tools-list');
+  
+  const toolItem = document.createElement('div');
+  toolItem.className = 'tool-item';
+  toolItem.id = `tool-${toolCounter}`;
+  
+  toolItem.innerHTML = `
+    <button type="button" class="remove-tool" onclick="removeTool(${toolCounter})">×</button>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Выбрать инструмент</label>
+        <select name="tool_id_${toolCounter}" onchange="loadToolData(this.value, ${toolCounter})">
+          <option value="">Инструмент из базы</option>
+          {% for tool in available_tools %}
+            <option value="{{ tool.tool_id }}" data-name="{{ tool.name }}" data-price="{{ tool.final_price|floatformat:0 }}">
+              {{ tool.name }} - {{ tool.final_price|floatformat:0 }}₽/день
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Название инструмента</label>
+        <input type="text" name="tool_name_${toolCounter}" placeholder="Или введите название вручную" readonly>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Цена за сутки</label>
+        <input type="number" name="tool_price_${toolCounter}" step="0.01" min="0.01" required onchange="calculateTotal()" readonly>
+      </div>
+      <div class="form-group">
+        <label>Количество</label>
+        <input type="number" name="tool_quantity_${toolCounter}" min="1" max="100" value="1" required onchange="calculateTotal()">
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Дата окончания аренды</label>
+        <input type="date" name="tool_end_date_${toolCounter}" required onchange="validateToolDates(${toolCounter}); calculateTotal()">
+        <div class="date-validation-error" id="date-error-${toolCounter}" style="display: none; color: #dc3545; font-size: 12px; margin-top: 5px;">
+          Дата окончания не может быть раньше даты начала
+        </div>
+      </div>
+    </div>
+    <div class="form-row full">
+      <div class="form-group">
+        <div id="acceptance-act-${toolCounter}" class="acceptance-act-info" style="display: none;">
+          <!-- Здесь будет информация об акте приема-передачи -->
+        </div>
+      </div>
+    </div>
+  `;
+  
+  toolsList.appendChild(toolItem);
+  updateToolsData();
+  
+  // Устанавливаем минимальную дату окончания равной дате начала
+  const startDateInput = document.getElementById('id_start_date');
+  const endDateInput = toolItem.querySelector('input[type="date"]');
+  if (startDateInput && startDateInput.value) {
+    endDateInput.min = startDateInput.value;
+  }
+}
+
+function removeTool(toolId) {
+  const toolElement = document.getElementById(`tool-${toolId}`);
+  if (toolElement) {
+    toolElement.remove();
+    updateToolsData();
+    calculateTotal();
+            }
+}
+
+function validateToolDates(toolId) {
+  const startDate = document.getElementById('id_start_date').value;
+  const endDateInput = document.querySelector(`input[name="tool_end_date_${toolId}"]`);
+  const errorDiv = document.getElementById(`date-error-${toolId}`);
+  
+  if (startDate && endDateInput.value) {
+    const start = new Date(startDate);
+    const end = new Date(endDateInput.value);
+    
+    if (end < start) {
+      errorDiv.style.display = 'block';
+      endDateInput.style.borderColor = '#dc3545';
+    } else {
+      errorDiv.style.display = 'none';
+      endDateInput.style.borderColor = '';
+    }
+  }
+}
+
+function updateAllToolEndDates() {
+  const startDate = document.getElementById('id_start_date').value;
+  const toolItems = document.querySelectorAll('.tool-item');
+  
+  toolItems.forEach(item => {
+    const endDateInput = item.querySelector('input[type="date"]');
+    if (endDateInput && startDate) {
+      endDateInput.min = startDate;
+      // Если текущая дата окончания раньше новой даты начала, очищаем её
+      if (endDateInput.value && endDateInput.value < startDate) {
+        endDateInput.value = '';
+      }
+    }
+  });
+}
+
+function updateToolsData() {
+  const tools = [];
+  const toolItems = document.querySelectorAll('.tool-item');
+  
+  toolItems.forEach((item, index) => {
+    const toolId = item.querySelector('select').value;
+    const toolName = item.querySelector('input[type="text"]').value;
+    const toolPrice = item.querySelector('input[type="number"][step="0.01"]').value;
+    const toolQuantity = item.querySelector('input[type="number"][min="1"]').value;
+    const toolEndDate = item.querySelector('input[type="date"]').value;
+    
+    tools.push({
+      tool_id: toolId,
+      tool_name: toolName,
+      tool_price: toolPrice,
+      tool_quantity: toolQuantity,
+      tool_end_date: toolEndDate
+    });
+  });
+  
+  document.getElementById('id_tools').value = JSON.stringify(tools);
+}
+
+function calculateTotal() {
+  let total = 0;
+  const toolItems = document.querySelectorAll('.tool-item');
+  const startDate = document.getElementById('id_start_date').value;
+  
+  if (!startDate) {
+    document.getElementById('total-display').textContent = '0.00';
+    document.getElementById('total-with-discount').textContent = '0.00';
+    document.getElementById('id_total_amount').value = '0.00';
+    return;
+  }
+  
+  toolItems.forEach(item => {
+    const price = parseFloat(item.querySelector('input[type="number"][step="0.01"]').value) || 0;
+    const quantity = parseInt(item.querySelector('input[type="number"][min="1"]').value) || 0;
+    const endDate = item.querySelector('input[type="date"]').value;
+    
+    if (endDate && startDate) {
+      const start = new Date(startDate);
+      const end = new Date(endDate);
+      
+      if (end >= start) {
+        const diffTime = end.getTime() - start.getTime();
+        const diffDays = Math.max(Math.ceil(diffTime / (1000 * 60 * 60 * 24)), 1); // Фактическое количество суток, минимум 1
+        
+        const toolTotal = price * quantity * diffDays;
+        total += toolTotal;
+      } else {
+        // Если дата окончания раньше даты начала
+        total += price * quantity; // Считаем за 1 день
+      }
+    } else {
+      // Если дата окончания не указана, считаем за 1 день
+      total += price * quantity;
+    }
+  });
+  
+  document.getElementById('total-display').textContent = total.toFixed(2);
+  
+  // Применяем процентную скидку
+  const discountPercent = parseFloat(document.getElementById('id_discount').value) || 0;
+  const discountAmount = total * (discountPercent / 100);
+  const totalWithDiscount = total - discountAmount;
+  
+  document.getElementById('total-with-discount').textContent = totalWithDiscount.toFixed(2);
+  document.getElementById('id_total_amount').value = totalWithDiscount.toFixed(2);
+}
+
+// Функция для отображения информации об акте приема-передачи
+function displayAcceptanceAct(acceptanceActData, toolCounter) {
+  const actContainer = document.getElementById(`acceptance-act-${toolCounter}`);
+  if (!actContainer) return;
+  
+  if (acceptanceActData && acceptanceActData.has_act) {
+    // Если акт есть, показываем ссылку на скачивание
+    actContainer.innerHTML = `
+      <strong>📋 Акт приема-передачи:</strong><br>
+      <a href="${acceptanceActData.file_url}" 
+         target="_blank" 
+         class="acceptance-act-link"
+         title="Открыть акт приема-передачи">
+        <span class="acceptance-act-icon">📄</span>
+        ${acceptanceActData.display_name}
+      </a>
+    `;
+    actContainer.className = 'acceptance-act-info acceptance-act-available';
+    actContainer.style.display = 'block';
+  } else if (acceptanceActData && !acceptanceActData.has_act) {
+    // Если акта нет, показываем сообщение
+    actContainer.innerHTML = `
+      <strong>⚠️ Акт приема-передачи:</strong><br>
+      ${acceptanceActData.message}
+    `;
+    actContainer.className = 'acceptance-act-info acceptance-act-unavailable';
+    actContainer.style.display = 'block';
+  } else {
+    // Скрываем контейнер если данных нет
+    actContainer.style.display = 'none';
+  }
+}
+    
+// Инициализация при загрузке страницы
+document.addEventListener('DOMContentLoaded', function() {
+  // Простая инициализация поля выбора пользователя
+  const userSelect = document.getElementById('id_user_id');
+  if (userSelect) {
+    console.log('Найдено поле user_id:', userSelect);
+    
+    // Добавляем placeholder и улучшаем UX
+    userSelect.setAttribute('placeholder', 'Начните вводить ФИО для поиска...');
+    
+    userSelect.addEventListener('change', function() {
+      loadUserData(this.value);
+    });
+  } else {
+    console.log('Поле user_id не найдено');
+  }
+  
+  // Обработчик изменения даты начала
+  const startDateInput = document.getElementById('id_start_date');
+  if (startDateInput) {
+    startDateInput.addEventListener('change', function() {
+      updateAllToolEndDates();
+    });
+  }
+  
+  // Обработчик изменения скидки
+  const discountInput = document.getElementById('id_discount');
+  if (discountInput) {
+    discountInput.addEventListener('change', calculateTotal);
+  }
+  
+  // Добавляем первый инструмент по умолчанию
+  addTool();
+  
+  // Обработчик отправки формы
+  document.getElementById('contract-form').addEventListener('submit', function(e) {
+    updateToolsData();
+    
+    if (document.querySelectorAll('.tool-item').length === 0) {
+      e.preventDefault();
+      alert('Необходимо добавить хотя бы один инструмент');
+      return false;
+    }
+  });
+
+  // ========== OCR FUNCTIONS ==========
+  
+  // Глобальная переменная для хранения OCR данных
+  let ocrData = null;
+
+  // Обработчик загрузки файла
+  document.getElementById('passport_image_upload').addEventListener('change', function(e) {
+    const file = e.target.files[0];
+    const processBtn = document.getElementById('process_ocr_btn');
+    
+    if (file) {
+      // Проверка размера файла (10 МБ)
+      if (file.size > 10 * 1024 * 1024) {
+        alert('Файл слишком большой. Максимальный размер: 10 МБ');
+        e.target.value = '';
+        processBtn.disabled = true;
+        return;
+      }
+      
+      // Проверка типа файла
+      const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'application/pdf'];
+      if (!allowedTypes.includes(file.type)) {
+        alert('Неподдерживаемый формат файла. Используйте JPG, PNG или PDF');
+        e.target.value = '';
+        processBtn.disabled = true;
+        return;
+      }
+      
+      processBtn.disabled = false;
+    } else {
+      processBtn.disabled = true;
+    }
+  });
+
+  // Обработчик кнопки распознавания
+  document.getElementById('process_ocr_btn').addEventListener('click', function() {
+    const fileInput = document.getElementById('passport_image_upload');
+    const file = fileInput.files[0];
+    
+    if (!file) {
+      alert('Выберите файл для обработки');
+      return;
+    }
+    
+    // Показываем индикатор загрузки
+    document.getElementById('ocr_loading').style.display = 'block';
+    document.getElementById('ocr_result').style.display = 'none';
+    this.disabled = true;
+    
+    // Создаем FormData для отправки файла
+    const formData = new FormData();
+    formData.append('passport_image', file);
+    formData.append('csrfmiddlewaretoken', document.querySelector('[name=csrfmiddlewaretoken]').value);
+    
+    // Отправляем AJAX запрос
+    fetch('/admin/ajax/process_passport_ocr/', {
+      method: 'POST',
+      body: formData,
+      headers: {
+        'X-Requested-With': 'XMLHttpRequest',
+      }
+    })
+    .then(response => response.json())
+    .then(data => {
+      // Скрываем индикатор загрузки
+      document.getElementById('ocr_loading').style.display = 'none';
+      this.disabled = false;
+      
+      if (data.success) {
+        ocrData = data.data;
+        
+        // Показываем результат
+        const resultDiv = document.getElementById('ocr_result');
+        const confidenceSpan = document.getElementById('ocr_confidence');
+        
+        // Определяем класс для уровня уверенности
+        const confidence = data.confidence || 0;
+        let confidenceClass = 'confidence-low';
+        let confidenceText = 'низкая';
+        
+        if (confidence >= 0.8) {
+          confidenceClass = 'confidence-high';
+          confidenceText = 'высокая';
+        } else if (confidence >= 0.6) {
+          confidenceClass = 'confidence-medium';
+          confidenceText = 'средняя';
+        }
+        
+        confidenceSpan.innerHTML = `<span class="${confidenceClass}">Точность распознавания: ${confidenceText} (${(confidence * 100).toFixed(1)}%)</span>`;
+        resultDiv.style.display = 'block';
+        
+        // Показываем превью данных
+        displayOcrPreview(ocrData);
+        
+      } else {
+        alert(`Ошибка распознавания: ${data.error}`);
+      }
+    })
+    .catch(error => {
+      console.error('Error:', error);
+      document.getElementById('ocr_loading').style.display = 'none';
+      this.disabled = false;
+      alert('Произошла ошибка при обработке файла');
+    });
+  });
+
+  // Функция отображения превью OCR данных
+  function displayOcrPreview(data) {
+    const resultDiv = document.getElementById('ocr_result');
+    
+    // Создаем превью
+    const preview = document.createElement('div');
+    preview.className = 'ocr-preview';
+    preview.innerHTML = `
+      <h5>Распознанные данные:</h5>
+      <ul class="ocr-data-list">
+        <li><strong>ФИО:</strong> ${data.client_name || 'не распознано'}</li>
+        <li><strong>Серия паспорта:</strong> ${data.passport_series || 'не распознано'}</li>
+        <li><strong>Номер паспорта:</strong> ${data.passport_number || 'не распознано'}</li>
+        <li><strong>Кем выдан:</strong> ${data.passport_issued || 'не распознано'}</li>
+        <li><strong>Дата выдачи:</strong> ${data.passport_date || 'не распознано'}</li>
+        <li><strong>Код подразделения:</strong> ${data.passport_department || 'не распознано'}</li>
+      </ul>
+      <div class="alert alert-warning">
+        <small>⚠️ Проверьте корректность данных перед применением</small>
+      </div>
+    `;
+    
+    // Удаляем предыдущий превью если есть
+    const existingPreview = resultDiv.querySelector('.ocr-preview');
+    if (existingPreview) {
+      existingPreview.remove();
+    }
+    
+    // Вставляем превью перед кнопками
+    const buttons = resultDiv.querySelector('.alert');
+    resultDiv.insertBefore(preview, buttons);
+  }
+
+  // Обработчик применения OCR данных
+  document.getElementById('apply_ocr_data').addEventListener('click', function() {
+    if (!ocrData) {
+      alert('Нет данных для применения');
+      return;
+    }
+    
+    // Заполняем поля формы
+    const fields = {
+      'id_client_name': ocrData.client_name,
+      'id_passport_series': ocrData.passport_series,
+      'id_passport_number': ocrData.passport_number,
+      'id_passport_issued': ocrData.passport_issued,
+      'id_passport_date': ocrData.passport_date,
+      'id_passport_department': ocrData.passport_department
+    };
+    
+    for (const [fieldId, value] of Object.entries(fields)) {
+      const field = document.getElementById(fieldId);
+      if (field && value) {
+        field.value = value;
+        
+        // Подсвечиваем заполненные поля
+        field.style.backgroundColor = '#d4edda';
+        field.style.borderColor = '#c3e6cb';
+        
+        // Убираем подсветку через 3 секунды
+        setTimeout(() => {
+          field.style.backgroundColor = '';
+          field.style.borderColor = '';
+        }, 3000);
+      }
+    }
+    
+    // Скрываем результат OCR
+    document.getElementById('ocr_result').style.display = 'none';
+    
+    // Сбрасываем файл
+    document.getElementById('passport_image_upload').value = '';
+    document.getElementById('process_ocr_btn').disabled = true;
+    
+    // Показываем уведомление
+    const notification = document.createElement('div');
+    notification.className = 'alert alert-success';
+    notification.innerHTML = '✓ Данные паспорта успешно заполнены из OCR';
+    notification.style.position = 'fixed';
+    notification.style.top = '20px';
+    notification.style.right = '20px';
+    notification.style.zIndex = '9999';
+    
+    document.body.appendChild(notification);
+    
+    setTimeout(() => {
+      notification.remove();
+    }, 5000);
+  });
+
+  // Обработчик отмены OCR данных
+  document.getElementById('cancel_ocr_data').addEventListener('click', function() {
+    document.getElementById('ocr_result').style.display = 'none';
+    document.getElementById('passport_image_upload').value = '';
+    document.getElementById('process_ocr_btn').disabled = true;
+    ocrData = null;
+  });
+});
+</script>
+{% endblock %} 

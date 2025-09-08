@@ -1,0 +1,310 @@
+/* Базовые стили для всех email шаблонов */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    line-height: 1.6;
+    color: #1a1a1a;
+    background-color: #fafafa;
+    font-weight: 400;
+}
+
+.container {
+    max-width: 600px;
+    margin: 0 auto;
+    background-color: #ffffff;
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+/* Заголовки */
+.header {
+    padding: 40px 30px;
+    text-align: center;
+    color: white;
+}
+
+.header h1 {
+    font-size: 24px;
+    font-weight: 600;
+    margin-bottom: 16px;
+    letter-spacing: -0.025em;
+}
+
+/* Цвета заголовков */
+.header.success-header {
+    background: linear-gradient(135deg, #059669 0%, #10b981 100%);
+}
+
+.header.cash-header {
+    background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+}
+
+.header.order-header {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+}
+
+/* Основной контент */
+.content {
+    padding: 40px 30px;
+}
+
+/* Бейджи статуса */
+.success-badge {
+    padding: 8px 20px;
+    border-radius: 24px;
+    font-size: 14px;
+    font-weight: 600;
+    display: inline-block;
+    margin-bottom: 24px;
+    color: white;
+}
+
+.success-badge.success-badge {
+    background: linear-gradient(135deg, #059669 0%, #10b981 100%);
+}
+
+.cash-badge {
+    background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+}
+
+/* Секции */
+.section {
+    margin-bottom: 32px;
+}
+
+.section-title {
+    font-size: 18px;
+    font-weight: 600;
+    color: #1a1a1a;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+/* Детали заказа */
+.order-details {
+    background-color: #f8fafc;
+    padding: 24px;
+    border-radius: 12px;
+    border: 1px solid #e2e8f0;
+}
+
+.detail-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 0;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.detail-row:last-child {
+    border-bottom: none;
+}
+
+.detail-label {
+    font-weight: 500;
+    color: #374151;
+    font-size: 14px;
+}
+
+.detail-value {
+    color: #6b7280;
+    font-size: 14px;
+}
+
+/* Важная информация */
+.important-info {
+    background: #fef3c7;
+    padding: 24px;
+    border-radius: 12px;
+    border-left: 4px solid #f59e0b;
+    margin: 24px 0;
+}
+
+.important-info h3 {
+    color: #92400e;
+    margin-bottom: 16px;
+    font-weight: 600;
+}
+
+.important-info ul {
+    margin: 0;
+    padding-left: 20px;
+    color: #92400e;
+}
+
+.important-info li {
+    margin-bottom: 8px;
+}
+
+/* Позиции заказа */
+.item {
+    background-color: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 16px;
+    transition: all 0.2s ease;
+}
+
+.item:hover {
+    border-color: #d1d5db;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+.item-name {
+    font-weight: 600;
+    color: #1a1a1a;
+    font-size: 16px;
+    margin-bottom: 12px;
+}
+
+.item-details {
+    color: #6b7280;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.item-details span {
+    display: block;
+    margin-bottom: 4px;
+}
+
+/* Итоговая сумма */
+.total-section {
+    background: linear-gradient(135deg, #059669 0%, #10b981 100%);
+    color: white;
+    padding: 32px;
+    border-radius: 16px;
+    text-align: center;
+    margin: 32px 0;
+}
+
+.total-section h3 {
+    font-size: 18px;
+    font-weight: 600;
+    margin-bottom: 16px;
+}
+
+.total-amount {
+    font-size: 32px;
+    font-weight: 700;
+    margin: 16px 0;
+    letter-spacing: -0.025em;
+}
+
+.total-section p {
+    font-size: 14px;
+    opacity: 0.9;
+}
+
+/* Контактная информация */
+.contact-info {
+    background-color: #f8fafc;
+    padding: 24px;
+    border-radius: 12px;
+    margin-top: 24px;
+    border: 1px solid #e2e8f0;
+}
+
+.contact-info p {
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.icon {
+    font-size: 16px;
+    width: 20px;
+}
+
+/* Футер */
+.footer {
+    text-align: center;
+    padding-top: 32px;
+    border-top: 1px solid #e5e7eb;
+    color: #6b7280;
+    font-size: 14px;
+}
+
+.footer p {
+    margin-bottom: 8px;
+}
+
+/* Кнопки */
+.button {
+    display: inline-block;
+    background: linear-gradient(135deg, #ff6b35 0%, #f7931e 100%);
+    color: white;
+    padding: 16px 32px;
+    text-decoration: none;
+    border-radius: 12px;
+    font-weight: 600;
+    margin: 24px 0;
+    font-size: 16px;
+    transition: all 0.2s ease;
+    box-shadow: 0 4px 12px rgba(255, 107, 53, 0.3);
+}
+
+.button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(255, 107, 53, 0.4);
+}
+
+/* PIN-код */
+.pin-code {
+    background: linear-gradient(135deg, #ff6b35 0%, #f7931e 100%);
+    color: white;
+    padding: 32px;
+    border-radius: 16px;
+    text-align: center;
+    margin: 32px 0;
+    font-size: 32px;
+    font-weight: 700;
+    letter-spacing: 8px;
+    box-shadow: 0 8px 24px rgba(255, 107, 53, 0.3);
+}
+
+/* Предупреждения */
+.warning {
+    background: #fff7ed;
+    padding: 24px;
+    border-radius: 12px;
+    border-left: 4px solid #ff6b35;
+    margin: 24px 0;
+}
+
+.warning strong {
+    color: #c2410c;
+}
+
+.warning ul {
+    margin: 16px 0 0 20px;
+    color: #7c2d12;
+}
+
+.warning li {
+    margin-bottom: 8px;
+}
+
+/* Ссылки */
+.link-box {
+    background: #f3f4f6;
+    padding: 16px;
+    border-radius: 8px;
+    margin: 16px 0;
+    word-break: break-all;
+    font-size: 12px;
+    font-family: 'Courier New', monospace;
+    border: 1px solid #e5e7eb;
+}
